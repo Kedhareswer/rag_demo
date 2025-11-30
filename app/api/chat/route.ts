@@ -6,6 +6,7 @@ import {
   UIMessage,
   stepCountIs,
 } from 'ai';
+import { google } from '@ai-sdk/google';
 import { z } from 'zod';
 import { findRelevantContent } from '@/lib/ai/embedding';
 
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
   const { messages }: { messages: UIMessage[] } = await req.json();
 
   const result = streamText({
-    model: 'openai/gpt-4o',
+    model: google('models/gemini-2.5-flash-lite'),
     messages: convertToModelMessages(messages),
     stopWhen: stepCountIs(5),
     system: `You are a helpful assistant. Check your knowledge base before answering any questions.

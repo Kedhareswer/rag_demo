@@ -1,9 +1,10 @@
 import { embed, embedMany } from 'ai';
+import { google } from '@ai-sdk/google';
 import { db } from '../db';
 import { cosineDistance, desc, gt, sql } from 'drizzle-orm';
 import { embeddings } from '../db/schema/embeddings';
 
-const embeddingModel = 'openai/text-embedding-ada-002';
+const embeddingModel = google.textEmbedding('models/gemini-embedding-001');
 
 const generateChunks = (input: string): string[] => {
   return input

@@ -1,35 +1,168 @@
-A simple [Next.js](https://nextjs.org) chatbot app to demonstrate the use of embedding models for RAG through the Vercel AI Gateway.
+# Gemini RAG Demo
 
-Paste any facts or docs into the chat and this app will chunk them, generate embeddings via the Vercel AI Gateway, and store them as vectors in Neon. When you ask a question, your query is embedded and the app performs a cosine-similarity search to pull the most relevant chunks. The model then answers using only the retrieved snippets, demonstrating semantic retrieval (RAG).
+> A Next.js chatbot demonstrating semantic search and retrieval-augmented generation (RAG) using Google Gemini and the Vercel AI SDK
+
+## Overview
+
+This application showcases how to build a knowledge-based chatbot using modern AI technologies. Simply paste facts or documentation into the chat, and the system will intelligently chunk, embed, and store them in a vector database. When you ask questions, the app performs semantic search to retrieve relevant information and generates accurate, context-aware responses.
+
+### Key Features
+
+- **Semantic Search** - Cosine similarity-based retrieval of relevant information
+- **Vector Embeddings** - Automatic chunking and embedding via Google Gemini embedding models
+- **RAG Architecture** - Answers grounded in your stored knowledge base
+- **PostgreSQL Vector Storage** - Powered by Neon with pgvector extension
+- **Real-time Streaming** - Instant AI responses with streaming support
+
+### Tech Stack
+
+- **Framework**: Next.js 14 with App Router
+- **AI SDK**: Vercel AI SDK (`ai`, `@ai-sdk/react`, `@ai-sdk/google`)
+- **LLM**: Google Gemini (`models/gemini-2.5-flash-lite`)
+- **Embeddings**: Google Gemini (`models/gemini-embedding-001`)
+- **Database**: Neon PostgreSQL with pgvector
+- **ORM**: Drizzle ORM
+- **UI**: Tailwind CSS + Radix UI components
 
 ## Getting Started
 
-### Setup
+### Prerequisites
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel-labs%2Fai-gateway-embeddings-demo&amp;project-name=ai-gateway-embeddings&amp;repository-name=ai-gateway-embeddings&amp;demo-title=AI%20Gateway%20Embeddings%20Demo&amp;demo-description=A%20simple%20Next.js%20chatbot%20app%20to%20demonstrate%20the%20use%20of%20embedding%20models%20for%20RAG%20through%20the%20Vercel%20AI%20Gateway&amp;demo-url=https%3A%2F%2Fai-gateway-embeddings-demo.labs.vercel.dev&amp;products=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22productSlug%22%3A%22neon%22%2C%22integrationSlug%22%3A%22neon%22%7D%5D)
+- Node.js 18+ installed
+- Vercel CLI (`pnpm i -g vercel`)
+- A Vercel account
 
-1. Clone this repository with the Deploy button above
-1. Install the [Vercel CLI](https://vercel.com/docs/cli) if you don't already have it (`pnpm i -g vercel`)
-1. Clone the repository you created above: `git clone <repo-url>`
-1. Link it to a Vercel project: `vc link` or `vc deploy`
-1. Pull environment variables with `vc env pull`
-1. Install packages with `pnpm i` (or `npm i` or `yarn i`)
-1. Run a database migration with `pnpm db:migrate && pnpm db:push`
-1. Run the development server with `vc dev` and open http://localhost:3000 to try the chatbot
+### Installation
 
-### FAQ
+**1. Deploy to Vercel**
 
-1. If you prefer running your local development server directly rather than using `vc dev`, you'll need to run `vc env pull` to fetch the project's OIDC authentication token locally
-   1. the token expires every 12h, so you'll need to re-run this command periodically.
-   1. if you use `vc dev` it will auto-refresh the token for you, so you don't need to fetch it manually
-1. If you're linking to an existing, older project, you may need to enable the OIDC token feature in your project settings.
-   1. visit the project settings page (rightmost tab in your project's dashboard)
-   1. search for 'OIDC' in settings
-   1. toggle the button under "Secure Backend Access with OIDC Federation" to Enabled and click the "Save" button
-1. See [this page](https://vercel.com/docs/ai-gateway/pricing) to learn how AI Gateway billing works 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel-labs%2Fai-gateway-embeddings-demo&project-name=ai-gateway-embeddings&repository-name=ai-gateway-embeddings&demo-title=AI%20Gateway%20Embeddings%20Demo&demo-description=A%20simple%20Next.js%20chatbot%20app%20to%20demonstrate%20the%20use%20of%20embedding%20models%20for%20RAG%20through%20the%20Vercel%20AI%20Gateway&demo-url=https%3A%2F%2Fai-gateway-embeddings-demo.labs.vercel.dev&products=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22productSlug%22%3A%22neon%22%2C%22integrationSlug%22%3A%22neon%22%7D%5D)
+
+**2. Clone and Setup**
+
+```bash
+# Clone your deployed repository
+git clone <your-repo-url>
+cd <your-repo-name>
+
+# Link to Vercel project
+vercel link
+
+# Pull environment variables
+vercel env pull
+
+# Install dependencies
+pnpm install
+```
+
+**3. Database Setup**
+
+```bash
+# Run migrations
+pnpm db:migrate
+pnpm db:push
+```
+
+**4. Start Development Server**
+
+```bash
+# Using Vercel CLI (recommended - auto-refreshes OIDC token)
+vercel dev
+
+# Or use standard Next.js dev server
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## How It Works
+
+### 1. Adding Knowledge
+
+When you paste content into the chat:
+- Text is chunked into sentences
+- Each chunk is embedded using Google Gemini's `models/gemini-embedding-001` via the Vercel AI SDK
+- Embeddings are stored as vectors in Neon PostgreSQL
+
+### 2. Asking Questions
+
+When you ask a question:
+- Your query is embedded using the same Gemini embedding model
+- A cosine similarity search finds the most relevant chunks (threshold: 0.5)
+- Top 4 results are retrieved and passed to the Gemini chat model (`models/gemini-2.5-flash-lite`)
+- The model answers using only the retrieved context
+
+### Example Usage
+
+```
+User: "Our return window is 30 days and shipping to the US is free."
+Bot: "Resource successfully created and embedded."
+
+User: "Do you offer month-long refunds?"
+Bot: "Yes, our return window is 30 days."
+
+User: "Is shipping to San Francisco free?"
+Bot: "Yes, shipping to the US is free."
+```
+
+## Configuration
+
+### Environment Variables
+
+Core variables used by this demo:
+
+- `DATABASE_URL` - Neon PostgreSQL connection string
+- `GOOGLE_GENERATIVE_AI_API_KEY` - Google Gemini API key used by the AI SDK Google provider
+
+### Database Commands
+
+```bash
+pnpm db:generate    # Generate migrations
+pnpm db:migrate     # Run migrations
+pnpm db:push        # Push schema changes
+pnpm db:studio      # Open Drizzle Studio
+pnpm db:drop        # Drop migrations
+```
+
+## FAQ
+
+**Q: Which models does this demo use?**
+A: Chat uses `models/gemini-2.5-flash-lite` and embeddings use `models/gemini-embedding-001`, both via the `@ai-sdk/google` provider.
+
+**Q: Where do I put my Gemini API key?**
+A: Set `GOOGLE_GENERATIVE_AI_API_KEY` in your `.env` file (or in your deployment environment variables).
+
+**Q: Can I use a different Gemini model?**
+A: Yes! Update the model used in `app/api/chat/route.ts` and/or `embeddingModel` in `lib/ai/embedding.ts`, and adjust vector dimensions in `lib/db/schema/embeddings.ts` if needed.
+
+## Project Structure
+
+```
+├── app/
+│   ├── api/chat/route.ts    # Chat API endpoint with RAG logic
+│   ├── page.tsx              # Main chat UI
+│   └── layout.tsx            # Root layout
+├── lib/
+│   ├── ai/embedding.ts       # Embedding generation & search
+│   ├── actions/resources.ts  # Server actions for resources
+│   └── db/
+│       ├── schema/           # Drizzle schema definitions
+│       └── migrate.ts        # Migration runner
+└── components/ui/            # Reusable UI components
+```
+
+## Contributing
+
+Contributions are welcome! Feel free to:
+
+- Open issues for bugs or feature requests
+- Submit pull requests with improvements
+- Share feedback and suggestions
 
 ## Authors
 
-This repository is maintained by the [Vercel](https://vercel.com) team and community contributors. 
+Maintained by [Vercel](https://vercel.com) and the open-source community.
 
-Contributions are welcome! Feel free to open issues or submit pull requests to enhance functionality or fix bugs.
+## License
+
+See [LICENSE.txt](LICENSE.txt) for details.
